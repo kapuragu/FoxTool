@@ -7,12 +7,12 @@ namespace FoxTool.Fox.Types.Structs
 {
     class FoxPropertyInfo : FoxStruct
     {
-        public override void Read(Stream input)
+        public override void Read(Stream input, bool isBigEndian)
         {
             throw new NotImplementedException();
         }
 
-        public override void Write(Stream output)
+        public override void Write(Stream output, bool isBigEndian)
         {
             throw new NotImplementedException();
         }

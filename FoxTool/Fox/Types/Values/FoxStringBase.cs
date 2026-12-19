@@ -9,14 +9,14 @@ namespace FoxTool.Fox.Types.Values
     {
         private FoxStringLiteral StringLiteral { get; set; }
 
-        public void Read(Stream input)
+        public void Read(Stream input, bool isBigEndian)
         {
-            StringLiteral = FoxStringLiteral.ReadStringLiteral(input);
+            StringLiteral = FoxStringLiteral.ReadStringLiteral(input,isBigEndian);
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
-            StringLiteral.Write(output);
+            StringLiteral.Write(output,isBigEndian);
         }
 
         public int Size()

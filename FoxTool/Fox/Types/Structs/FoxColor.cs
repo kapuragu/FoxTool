@@ -13,18 +13,28 @@ namespace FoxTool.Fox.Types.Structs
         public float Blue { get; set; }
         public float Alpha { get; set; }
 
-        public override void Read(Stream input)
+        public override void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+            
             Red = reader.ReadSingle();
             Green = reader.ReadSingle();
             Blue = reader.ReadSingle();
             Alpha = reader.ReadSingle();
         }
 
-        public override void Write(Stream output)
+        public override void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+
             writer.Write(Red);
             writer.Write(Green);
             writer.Write(Blue);

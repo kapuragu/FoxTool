@@ -17,28 +17,28 @@ namespace FoxTool.Fox.Containers
             _map = new Dictionary<FoxStringLookupLiteral, T>();
         }
 
-        public void Read(Stream input, short valueCount)
+        public void Read(Stream input, short valueCount, bool isBigEndian)
         {
             for (int i = 0; i < valueCount; i++)
             {
-                FoxHash hash = FoxHash.ReadFoxHash(input);
+                FoxHash hash = FoxHash.ReadFoxHash(input,isBigEndian);
                 FoxStringLookupLiteral key = new FoxStringLookupLiteral
                 {
                     Hash = hash
                 };
                 T value = new T();
-                value.Read(input);
+                value.Read(input,isBigEndian);
                 input.AlignRead(16);
                 _map.Add(key, value);
             }
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
             foreach (var pair in _map)
             {
-                pair.Key.Hash.Write(output);
-                pair.Value.Write(output);
+                pair.Key.Hash.Write(output,isBigEndian);
+                pair.Value.Write(output,isBigEndian);
                 output.AlignWrite(16, 0x00);
             }
         }

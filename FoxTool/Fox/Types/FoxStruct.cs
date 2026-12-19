@@ -7,8 +7,8 @@ namespace FoxTool.Fox.Types
 {
     public abstract class FoxStruct : IFoxValue
     {
-        public abstract void Read(Stream input);
-        public abstract void Write(Stream output);
+        public abstract void Read(Stream input, bool isBigEndian);
+        public abstract void Write(Stream output, bool isBigEndian);
         public abstract int Size();
         public abstract void ResolveStringLiterals(FoxLookupTable lookupTable);
         public abstract void CalculateHashes();

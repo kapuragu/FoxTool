@@ -30,55 +30,65 @@ namespace FoxTool
             ".veh",
             ".vfxlf"
         };
+        public static bool isCompile;
+        public static bool isDecompile;
+        public static bool isBigEndian;
+        private const string argCompile = "-c";
+        private const string argDecompile = "-d";
+        private const string argBigEndian = "-be";
 
         private static void Main(string[] args)
         {
-            if (args.Length == 1)
+            foreach (var arg in args)
             {
-                string path = args[0];
-                if (File.Exists(path))
-                {
-                    string fileExtension = Path.GetExtension(path);
-                    // Also fagx, fdmg, fox
-                    if (fileExtension.Equals(".xml", StringComparison.OrdinalIgnoreCase))
-                    {
-                        CompileFile(path);
-                        return;
-                    }
-                    if (IsDecompilable(fileExtension))
-                    {
-                        DecompileFile(path);
-                        return;
-                    }
-                    ShowNotDecompilableError();
-                    return;
-                }
-                if (Directory.Exists(path))
-                {
-                    DecompileFile(path);
-                    return;
-                }
-            }
-            else if (args.Length == 2)
-            {
-                string option = args[0];
+                var option = arg.ToLower();
                 switch (option)
                 {
-                    case "-c":
-                        CompileFile(args[1]);
-                        return;
-                    case "-d":
-                        DecompileFile(args[1]);
-                        return;
+                    case argCompile:
+                        isCompile = true;
+                        continue;
+                    case argDecompile:
+                        isDecompile = true;
+                        continue;
+                    case argBigEndian:
+                        isBigEndian = true;
+                        continue;
                     default:
-                        Console.WriteLine("Unknown option: {0}", option);
-                        return;
+                        string path = option;
+                        if (File.Exists(path))
+                        {
+                            string fileExtension = Path.GetExtension(path);
+                            // Also fagx, fdmg, fox
+                            if (isCompile || fileExtension.Equals(".xml", StringComparison.OrdinalIgnoreCase))
+                            {
+                                CompileFile(path, isBigEndian);
+                            }
+                            else if (isDecompile || IsDecompilable(fileExtension))
+                            {
+                                DecompileFile(path, isBigEndian);
+                            }
+                            else
+                            {
+                                ShowNotDecompilableError();
+                            }
+                        }
+                        else if (Directory.Exists(path))
+                        {
+                            DecompileFile(path, isBigEndian);
+                        }
+                        else
+                        {
+                            Console.WriteLine("Unknown option: {0}", option);
+                        }
+                        continue;
                 }
             }
-            ShowUsageInfo();
+            
+            if (args.Length==0)
+                ShowUsageInfo();
         }
 
-        private static void CompileFile(string path)
+        private static void CompileFile(string path, bool isBE)
         {
             var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(path);
             string outFileName = Path.Combine(Path.GetDirectoryName(path), fileNameWithoutExtension);
@@ -88,7 +98,7 @@ namespace FoxTool
                 try
                 {
                     Console.WriteLine("Compiling {0}", path);
-                    FoxConverter.CompileFox(input, output);
+                    FoxConverter.CompileFox(input, output, isBE);
                 }
                 catch (Exception e)
                 {
@@ -107,12 +117,14 @@ namespace FoxTool
                               "Usage:\n" +
                               "  FoxTool [-d|-c] file_path|folder_path\n" +
                               "Examples:\n" +
-                              "  FoxTool file_path.xml  - Compile the XML file\n" +
-                              "  FoxTool -c file_path   - Compile the XML file\n" +
-                              "  FoxTool file_path      - Decompile the file to XML\n" +
-                              "  FoxTool -d file_path   - Decompile the file to XML\n" +
-                              "  FoxTool folder_path    - Decompile all suitable files in the folder to XML\n" +
-                              "  FoxTool -d folder_path - Decompile all suitable files in the folder to XML");
+                              "  FoxTool file_path.xml      - Compile the XML file\n" +
+                              "  FoxTool -c file_path       - Compile the XML file\n" +
+                              "  FoxTool file_path          - Decompile the file to XML\n" +
+                              "  FoxTool -d file_path       - Decompile the file to XML\n" +
+                              "  FoxTool folder_path        - Decompile all suitable files in the folder to XML\n" +
+                              "  FoxTool -d folder_path     - Decompile all suitable files in the folder to XML\n" +
+                              "  FoxTool -be file_path.xml  - Compile the XML file into Big Endian\n" +
+                              "  FoxTool -be file_path      - Decompile the Big Endian file to XML");
         }
 
         private static bool IsDecompilable(string fileExtension)
@@ -120,7 +132,7 @@ namespace FoxTool
             return DecompilableExtensions.Contains(fileExtension, StringComparer.OrdinalIgnoreCase);
         }
 
-        private static void DecompileFile(string path)
+        private static void DecompileFile(string path, bool isBE)
         {
             try
             {
@@ -145,7 +157,7 @@ namespace FoxTool
                 Console.WriteLine("Decompiling {0}", file.FullName);
                 try
                 {
-                    DecompileFile(file);
+                    DecompileFile(file, isBE);
                 }
                 catch (Exception e)
                 {
@@ -159,7 +171,7 @@ namespace FoxTool
                     Console.WriteLine("Decompiling {0}", file.FullName);
                     try
                     {
-                        DecompileFile(file);
+                        DecompileFile(file, isBE);
                     }
                     catch (Exception e)
                     {
@@ -178,7 +190,7 @@ namespace FoxTool
             Console.WriteLine("The provided file is not decompilable.");
         }
 
-        private static void DecompileFile(FileInfo file)
+        private static void DecompileFile(FileInfo file, bool isBE)
         {
             string fileName = string.Format("{0}.xml", Path.GetFileName(file.Name));
             string outputName = Path.Combine(file.DirectoryName, fileName);
@@ -188,8 +200,8 @@ namespace FoxTool
                 try
                 {
                     FoxLookupTable lookupTable = new FoxLookupTable(GlobalHashNameDictionary);
-                    var foxFile = FoxFile.ReadFoxFile(input, lookupTable);
-                    FoxConverter.DecompileFox(foxFile, output);
+                    var foxFile = FoxFile.ReadFoxFile(input, lookupTable, isBE);
+                    FoxConverter.DecompileFox(foxFile, output, isBE);
                 }
                 catch (Exception e)
                 {

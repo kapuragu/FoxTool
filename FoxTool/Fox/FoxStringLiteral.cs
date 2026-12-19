@@ -14,21 +14,21 @@ namespace FoxTool.Fox
         {
         }
 
-        public override void Write(Stream output)
+        public override void Write(Stream output, bool isBigEndian)
         {
-            Hash.Write(output);
+            Hash.Write(output,isBigEndian);
         }
 
-        public static FoxStringLiteral ReadStringLiteral(Stream input)
+        public static FoxStringLiteral ReadStringLiteral(Stream input, bool isBigEndian)
         {
             FoxStringLiteral foxStringLiteral = new FoxStringLiteral();
-            foxStringLiteral.Read(input);
+            foxStringLiteral.Read(input,isBigEndian);
             return foxStringLiteral;
         }
 
-        private void Read(Stream input)
+        private void Read(Stream input, bool isBigEndian)
         {
-            Hash = FoxHash.ReadFoxHash(input);
+            Hash = FoxHash.ReadFoxHash(input,isBigEndian);
         }
 
         public static int Size()

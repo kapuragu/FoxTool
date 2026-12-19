@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Xml;
@@ -10,13 +11,13 @@ namespace FoxTool.Fox.Types.Values
     {
         public bool Value { get; set; }
 
-        public void Read(Stream input)
+        public void Read(Stream input, bool isBigEndian)
         {
             BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
             Value = reader.ReadBoolean();
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
             BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
             writer.Write(Value);

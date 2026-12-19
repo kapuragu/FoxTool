@@ -68,6 +68,6 @@ namespace FoxTool.Fox
             }
         }
 
-        public abstract void Write(Stream output);
+        public abstract void Write(Stream output, bool isBigEndian);
     }
 }

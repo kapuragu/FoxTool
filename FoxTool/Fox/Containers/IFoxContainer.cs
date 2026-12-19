@@ -6,8 +6,8 @@ namespace FoxTool.Fox.Containers
 {
     public interface IFoxContainer : IXmlSerializable
     {
-        void Read(Stream input, short valueCount);
-        void Write(Stream output);
+        void Read(Stream input, short valueCount, bool isBigEndian);
+        void Write(Stream output, bool isBigEndian);
         void ResolveStringLiterals(FoxLookupTable lookupTable);
         int Count();
         void CalculateHashes();

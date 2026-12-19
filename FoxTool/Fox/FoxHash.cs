@@ -56,22 +56,32 @@ namespace FoxTool.Fox
             writer.WriteAttributeString(_hashName, String.Format("0x{0:X8}", HashValue));
         }
 
-        public static FoxHash ReadFoxHash(Stream input)
+        public static FoxHash ReadFoxHash(Stream input, bool isBigEndian)
         {
             FoxHash foxHash = new FoxHash();
-            foxHash.Read(input);
+            foxHash.Read(input,isBigEndian);
             return foxHash;
         }
 
-        public void Read(Stream input)
+        public void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+                        
             HashValue = reader.ReadUInt64();
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+            
             writer.Write(HashValue);
         }
 

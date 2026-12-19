@@ -9,10 +9,10 @@ namespace FoxTool.Fox.Containers
     internal static class FoxContainerFactory
     {
         public static IFoxContainer ReadFoxContainer(Stream input, FoxDataType dataType, FoxContainerType containerType,
-            short valueCount)
+            short valueCount, bool isBigEndian)
         {
             var container = CreateTypedContainer(dataType, containerType);
-            container.Read(input, valueCount);
+            container.Read(input, valueCount, isBigEndian);
             return container;
         }
 

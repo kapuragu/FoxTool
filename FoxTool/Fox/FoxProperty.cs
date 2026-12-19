@@ -49,16 +49,21 @@ namespace FoxTool.Fox
             Container.WriteXml(writer);
         }
 
-        public static FoxProperty ReadFoxProperty(Stream input)
+        public static FoxProperty ReadFoxProperty(Stream input, bool isBigEndian)
         {
             FoxProperty property = new FoxProperty();
-            property.Read(input);
+            property.Read(input, isBigEndian);
             return property;
         }
 
-        private void Read(Stream input)
+        private void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+            
             NameHash = reader.ReadUInt64();
 
             DataType = (FoxDataType) reader.ReadByte();
@@ -72,7 +77,7 @@ namespace FoxTool.Fox
             int unknown4 = reader.ReadInt32();
             int unknown5 = reader.ReadInt32();
 
-            Container = FoxContainerFactory.ReadFoxContainer(input, DataType, ContainerType, valueCount);
+            Container = FoxContainerFactory.ReadFoxContainer(input, DataType, ContainerType, valueCount, isBigEndian);
             input.AlignRead(16);
         }
 
@@ -82,12 +87,17 @@ namespace FoxTool.Fox
             Container.ResolveStringLiterals(lookupTable);
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+            
             long headerPosition = output.Position;
             output.Position += HeaderSize;
-            Container.Write(output);
+            Container.Write(output, isBigEndian);
             output.AlignWrite(16, 0x00);
             long endPosition = output.Position;
             uint size = (uint) (endPosition - headerPosition);
@@ -98,7 +108,7 @@ namespace FoxTool.Fox
             writer.Write((ushort) Container.Count());
             writer.Write((ushort) HeaderSize);
             writer.Write(size);
-            writer.WriteZeros(16);
+            writer.WriteZeros(14);
             output.Position = endPosition;
         }
 

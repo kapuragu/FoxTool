@@ -8,7 +8,7 @@ namespace FoxTool
 {
     internal static class FoxConverter
     {
-        public static void DecompileFox(FoxFile foxFile, Stream output)
+        public static void DecompileFox(FoxFile foxFile, Stream output,bool isBigEndian)
         {
             var settings = new XmlWriterSettings
             {
@@ -22,12 +22,12 @@ namespace FoxTool
             writer.Close();
         }
 
-        public static void CompileFox(Stream input, Stream output)
+        public static void CompileFox(Stream input, Stream output,bool isBigEndian)
         {
             FoxFile foxFile = ReadFoxFile(input);
             foxFile.CalculateHashes();
             foxFile.CollectStringLookupLiterals();
-            foxFile.Write(output);
+            foxFile.Write(output, isBigEndian);
         }
 
         private static FoxFile ReadFoxFile(Stream input)

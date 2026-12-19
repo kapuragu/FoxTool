@@ -14,21 +14,31 @@ namespace FoxTool.Fox.Types.Structs
         private FoxStringLiteral ArchivePathLiteral { get; set; }
         private FoxStringLiteral NameInArchiveLiteral { get; set; }
 
-        public override void Read(Stream input)
+        public override void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
-            PackagePathLiteral = FoxStringLiteral.ReadStringLiteral(input);
-            ArchivePathLiteral = FoxStringLiteral.ReadStringLiteral(input);
-            NameInArchiveLiteral = FoxStringLiteral.ReadStringLiteral(input);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+
+            PackagePathLiteral = FoxStringLiteral.ReadStringLiteral(input,isBigEndian);
+            ArchivePathLiteral = FoxStringLiteral.ReadStringLiteral(input,isBigEndian);
+            NameInArchiveLiteral = FoxStringLiteral.ReadStringLiteral(input,isBigEndian);
             EntityHandle = reader.ReadUInt64();
         }
 
-        public override void Write(Stream output)
+        public override void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
-            PackagePathLiteral.Write(output);
-            ArchivePathLiteral.Write(output);
-            NameInArchiveLiteral.Write(output);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+
+            PackagePathLiteral.Write(output,isBigEndian);
+            ArchivePathLiteral.Write(output,isBigEndian);
+            NameInArchiveLiteral.Write(output,isBigEndian);
             writer.Write(EntityHandle);
         }
 

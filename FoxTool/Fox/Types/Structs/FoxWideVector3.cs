@@ -14,9 +14,14 @@ namespace FoxTool.Fox.Types.Structs
         public ushort A { get; set; }
         public ushort B { get; set; }
 
-        public override void Read(Stream input)
+        public override void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+
             X = reader.ReadSingle();
             Y = reader.ReadSingle();
             Z = reader.ReadSingle();
@@ -24,9 +29,14 @@ namespace FoxTool.Fox.Types.Structs
             B = reader.ReadUInt16();
         }
 
-        public override void Write(Stream output)
+        public override void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+
             writer.Write(X);
             writer.Write(Y);
             writer.Write(Z);

@@ -16,6 +16,7 @@ namespace FoxTool.Fox
         private const int HeaderSize = 32;
         private const uint MagicNumber1 = 0x786f62f2;
         private const uint MagicNumber2 = 0x35;
+        private const uint MagicNumber2BE = 0x36;
         private readonly List<FoxClass> _classes;
         private readonly List<FoxEntity> _entities;
         private readonly List<FoxStringLookupLiteral> _stringLookupLiterals;
@@ -136,10 +137,10 @@ namespace FoxTool.Fox
             writer.WriteEndElement();
         }
 
-        public static FoxFile ReadFoxFile(Stream input, FoxLookupTable lookupTable)
+        public static FoxFile ReadFoxFile(Stream input, FoxLookupTable lookupTable, bool isBigEndian)
         {
             FoxFile foxFile = new FoxFile();
-            foxFile.Read(input);
+            foxFile.Read(input, isBigEndian);
             foxFile.CheckForEncryptedNames();
             foxFile.ResolveStringLiterals(lookupTable);
             foxFile.GenerateClasses();
@@ -185,9 +186,14 @@ namespace FoxTool.Fox
             }
         }
 
-        private void Read(Stream input)
+        private void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+            
             uint magicNumber1 = reader.ReadUInt32();
             uint magicNumber2 = reader.ReadUInt32();
             int entityCount = reader.ReadInt32();
@@ -196,12 +202,12 @@ namespace FoxTool.Fox
             reader.Skip(12);
             for (int i = 0; i < entityCount; i++)
             {
-                FoxEntity entity = FoxEntity.ReadFoxEntity(input);
+                FoxEntity entity = FoxEntity.ReadFoxEntity(input, isBigEndian);
                 _entities.Add(entity);
             }
 
             FoxStringLookupLiteral stringLookupLiteral;
-            while ((stringLookupLiteral = FoxStringLookupLiteral.ReadFoxStringLookupLiteral(input)) != null)
+            while ((stringLookupLiteral = FoxStringLookupLiteral.ReadFoxStringLookupLiteral(input, isBigEndian)) != null)
             {
                 _stringLookupLiterals.Add(stringLookupLiteral);
             }
@@ -237,21 +243,26 @@ namespace FoxTool.Fox
             return localLookupTable;
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+            
             long headerPosition = output.Position;
             output.Position += HeaderSize;
             foreach (var foxEntity in Entities)
             {
-                foxEntity.Write(output);
+                foxEntity.Write(output, isBigEndian);
             }
             int offsetHashMap = (int) output.Position;
             foreach (var foxStringLookupLiteral in StringLookupLiterals)
             {
                 // TODO: Write the encrypted file name.
                 if (string.IsNullOrEmpty(foxStringLookupLiteral.Literal) == false)
-                    foxStringLookupLiteral.Write(output);
+                    foxStringLookupLiteral.Write(output, isBigEndian);
             }
 
             writer.Write((long)0);
@@ -262,8 +273,12 @@ namespace FoxTool.Fox
             long endPosition = output.Position;
             output.Position = headerPosition;
             int entityCount = Entities.Count();
-            writer.Write(MagicNumber1);
-            writer.Write(MagicNumber2);
+            writer.Write(BitConverter.GetBytes(MagicNumber1));
+            if (isBigEndian)
+                writer.Write((byte)MagicNumber2BE);
+            else
+                writer.Write((byte)MagicNumber2);
+            writer.WriteZeros(3);
             writer.Write(entityCount);
             writer.Write(offsetHashMap);
             writer.Write(HeaderSize);

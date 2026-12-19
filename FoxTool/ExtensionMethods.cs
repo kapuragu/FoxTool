@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using FoxTool.Fox.Containers;
 using FoxTool.Fox.Types;
 
@@ -199,6 +200,121 @@ namespace FoxTool
                 return -0f;
             }
             return float.Parse(text, CultureInfo.InvariantCulture);
+        }
+        public class BEBinaryReader : BinaryReader { 
+            public BEBinaryReader(System.IO.Stream stream)  : base(stream) { }
+            public BEBinaryReader(System.IO.Stream stream, Encoding encoding, bool keepOpen)  : base(stream) { }
+
+            public override Int16 ReadInt16()
+            {
+                var data = base.ReadBytes(2);
+                Array.Reverse(data);
+                return BitConverter.ToInt16(data, 0);
+            }
+
+            public override UInt16 ReadUInt16()
+            {
+                var data = base.ReadBytes(2);
+                Array.Reverse(data);
+                return BitConverter.ToUInt16(data, 0);
+            }
+
+            public override int ReadInt32()
+            {
+                var data = base.ReadBytes(4);
+                Array.Reverse(data);
+                return BitConverter.ToInt32(data, 0);
+            }
+
+            public override UInt32 ReadUInt32()
+            {
+                var data = base.ReadBytes(4);
+                Array.Reverse(data);
+                return BitConverter.ToUInt32(data, 0);
+            }
+
+            public override Int64 ReadInt64()
+            {
+                var data = base.ReadBytes(8);
+                Array.Reverse(data);
+                return BitConverter.ToInt64(data, 0);
+            }
+
+            public override UInt64 ReadUInt64()
+            {
+                var data = base.ReadBytes(8);
+                Array.Reverse(data);
+                return BitConverter.ToUInt64(data, 0);
+            }
+
+            public override float ReadSingle()
+            {
+                var data = base.ReadBytes(4);
+                Array.Reverse(data);
+                return BitConverter.ToSingle(data, 0);
+            }
+
+            public override double ReadDouble()
+            {
+                var data = base.ReadBytes(8);
+                Array.Reverse(data);
+                return BitConverter.ToDouble(data, 0);
+            }
+        }
+
+        public class BEBinaryWriter : BinaryWriter
+        {
+            public BEBinaryWriter(System.IO.Stream stream)  : base(stream) { }
+            public BEBinaryWriter(System.IO.Stream stream, Encoding encoding, bool keepOpen)  : base(stream) { }
+            
+            public override void Write(Int16 value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(UInt16 value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(Int32 value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(UInt32 value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(Int64 value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(UInt64 value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(float value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
+            public override void Write(double value)
+            {
+                var data = BitConverter.GetBytes(value);
+                Array.Reverse(data);
+                base.Write(data);
+            }
         }
     }
 }

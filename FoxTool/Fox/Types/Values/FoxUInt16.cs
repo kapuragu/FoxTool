@@ -11,15 +11,25 @@ namespace FoxTool.Fox.Types.Values
     {
         public ushort Value { get; set; }
 
-        public void Read(Stream input)
+        public void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+            
             Value = reader.ReadUInt16();
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+            
             writer.Write(Value);
         }
 

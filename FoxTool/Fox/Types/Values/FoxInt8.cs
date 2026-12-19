@@ -11,13 +11,13 @@ namespace FoxTool.Fox.Types.Values
     {
         public sbyte Value { get; set; }
 
-        public void Read(Stream input)
+        public void Read(Stream input, bool isBigEndian)
         {
             BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
             Value = reader.ReadSByte();
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
             BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
             writer.Write(Value);

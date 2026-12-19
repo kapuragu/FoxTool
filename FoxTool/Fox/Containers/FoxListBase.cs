@@ -27,21 +27,21 @@ namespace FoxTool.Fox.Containers
             return ((IEnumerable) _values).GetEnumerator();
         }
 
-        public void Read(Stream input, short valueCount)
+        public void Read(Stream input, short valueCount, bool isBigEndian)
         {
             for (int i = 0; i < valueCount; i++)
             {
                 T value = new T();
-                value.Read(input);
+                value.Read(input,isBigEndian);
                 _values.Add(value);
             }
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
             foreach (var value in _values)
             {
-                value.Write(output);
+                value.Write(output,isBigEndian);
             }
         }
 

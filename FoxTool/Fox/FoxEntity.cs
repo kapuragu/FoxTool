@@ -119,16 +119,21 @@ namespace FoxTool.Fox
             writer.WriteEndElement();
         }
 
-        public static FoxEntity ReadFoxEntity(Stream input)
+        public static FoxEntity ReadFoxEntity(Stream input, bool isBigEndian)
         {
             FoxEntity entity = new FoxEntity();
-            entity.Read(input);
+            entity.Read(input, isBigEndian);
             return entity;
         }
 
-        private void Read(Stream input)
+        private void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+            
             short headerSize = reader.ReadInt16();
             Unknown1 = (short)reader.ReadUInt32();//class id
             //short padding1 = reader.ReadInt16();
@@ -148,14 +153,14 @@ namespace FoxTool.Fox
 
             for (int i = 0; i < staticPropertyCount; i++)
             {
-                FoxProperty property = FoxProperty.ReadFoxProperty(input);
+                FoxProperty property = FoxProperty.ReadFoxProperty(input,isBigEndian);
                 if (property.Container == null)
                     property.Container = null;
                 _staticProperties.Add(property);
             }
             for (int i = 0; i < dynamicPropetyCount; i++)
             {
-                FoxProperty property = FoxProperty.ReadFoxProperty(input);
+                FoxProperty property = FoxProperty.ReadFoxProperty(input,isBigEndian);
                 _dynamicProperties.Add(property);
             }
         }
@@ -173,19 +178,24 @@ namespace FoxTool.Fox
             }
         }
 
-        public void Write(Stream output)
+        public void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+            
             long headerPosition = output.Position;
             output.Position += HeaderSize;
             foreach (var staticProperty in StaticProperties)
             {
-                staticProperty.Write(output);
+                staticProperty.Write(output, isBigEndian);
             }
             uint staticDataSize = (uint) (output.Position - headerPosition);
             foreach (var dynamicProperty in DynamicProperties)
             {
-                dynamicProperty.Write(output);
+                dynamicProperty.Write(output, isBigEndian);
             }
             long endPosition = output.Position;
             uint dataSize = (uint) (endPosition - headerPosition);

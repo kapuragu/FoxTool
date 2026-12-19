@@ -24,9 +24,14 @@ namespace FoxTool.Fox.Types.Structs
         public float Row4Value3 { get; set; }
         public float Row4Value4 { get; set; }
 
-        public override void Read(Stream input)
+        public override void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader;
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            else
+                reader = new BinaryReader(input, Encoding.Default, true);
+
             Row1Value1 = reader.ReadSingle();
             Row1Value2 = reader.ReadSingle();
             Row1Value3 = reader.ReadSingle();
@@ -45,9 +50,14 @@ namespace FoxTool.Fox.Types.Structs
             Row4Value4 = reader.ReadSingle();
         }
 
-        public override void Write(Stream output)
+        public override void Write(Stream output, bool isBigEndian)
         {
-            BinaryWriter writer = new BinaryWriter(output, Encoding.Default, true);
+            BinaryWriter writer;
+            if (isBigEndian)
+                writer = new ExtensionMethods.BEBinaryWriter(output, Encoding.Default, true);
+            else
+                writer = new BinaryWriter(output, Encoding.Default, true);
+
             writer.Write(Row1Value1);
             writer.Write(Row1Value2);
             writer.Write(Row1Value3);
