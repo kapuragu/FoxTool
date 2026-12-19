@@ -90,7 +90,7 @@ namespace FoxTool.Fox
             Container.Write(output);
             output.AlignWrite(16, 0x00);
             long endPosition = output.Position;
-            ushort size = (ushort) (endPosition - headerPosition);
+            uint size = (uint) (endPosition - headerPosition);
             output.Position = headerPosition;
             writer.Write(NameHash);
             writer.Write((byte) DataType);

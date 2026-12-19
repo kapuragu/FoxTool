@@ -130,13 +130,13 @@ namespace FoxTool.Fox
         {
             BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
             short headerSize = reader.ReadInt16();
-            Unknown1 = reader.ReadInt16();
-            short padding1 = reader.ReadInt16();
+            Unknown1 = (short)reader.ReadUInt32();//class id
+            //short padding1 = reader.ReadInt16();
             uint magicNumber1 = reader.ReadUInt32();
-            Address = reader.ReadUInt32();
-            uint padding2 = reader.ReadUInt32();
-            Unknown2 = reader.ReadInt32();
-            int unknown5 = reader.ReadInt32();
+            Address = (uint)reader.ReadUInt64();
+            //uint padding2 = reader.ReadUInt32();
+            Unknown2 = (int)reader.ReadUInt64();//id
+            //int unknown5 = reader.ReadInt32();
             Version = reader.ReadInt16();
             ClassNameHash = reader.ReadUInt64();
             ushort staticPropertyCount = reader.ReadUInt16();
@@ -191,13 +191,13 @@ namespace FoxTool.Fox
             uint dataSize = (uint) (endPosition - headerPosition);
             output.Position = headerPosition;
             writer.Write(HeaderSize);
-            writer.Write(Unknown1);
-            writer.WriteZeros(2); // padding1
-            writer.Write(MagicNumber);
-            writer.Write(Address);
-            writer.WriteZeros(4); // padding2
-            writer.Write(Unknown2);
-            writer.WriteZeros(4);
+            writer.Write((uint)Unknown1);
+            //writer.WriteZeros(2); // padding1
+            writer.Write(BitConverter.GetBytes(MagicNumber));
+            writer.Write((ulong)Address);
+            //writer.WriteZeros(4); // padding2
+            writer.Write((ulong)Unknown2);
+            //writer.WriteZeros(4);
             writer.Write(Version);
             writer.Write(ClassNameHash);
             writer.Write(Convert.ToUInt16(StaticProperties.Count()));
