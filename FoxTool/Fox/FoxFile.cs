@@ -188,14 +188,19 @@ namespace FoxTool.Fox
 
         private void Read(Stream input, bool isBigEndian)
         {
-            BinaryReader reader;
-            if (isBigEndian)
-                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
-            else
-                reader = new BinaryReader(input, Encoding.Default, true);
+            BinaryReader reader = new BinaryReader(input, Encoding.Default, true);
             
             uint magicNumber1 = reader.ReadUInt32();
-            uint magicNumber2 = reader.ReadUInt32();
+            uint magicNumber2 = reader.ReadByte();
+            if (magicNumber2 == MagicNumber2BE)
+                isBigEndian = true;
+            else if (magicNumber2==MagicNumber2)
+                isBigEndian = false;
+            
+            if (isBigEndian)
+                reader = new ExtensionMethods.BEBinaryReader(input, Encoding.Default, true);
+            
+            reader.Skip(3);
             int entityCount = reader.ReadInt32();
             int stringTableOffset = reader.ReadInt32();
             int offsetData = reader.ReadInt32();
